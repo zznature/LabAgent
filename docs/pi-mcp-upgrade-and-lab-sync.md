@@ -1,6 +1,10 @@
 # pi 1.5.2 升级与实验室同步
 
-日期：2026-12-04。升级基线：`5a4c620`；发布分支：`codex/pi-mcp-upgrade`。
+日期：2026-12-04。初始升级基线：`5a4c620`；发布分支：`codex/pi-mcp-upgrade`。随后合入实验室已使用的 `98441d5`，保留对焦接受条件与运动重试预算修复。
+
+合入后的本地验证：类型检查、107 项 Python 测试、158 项 Vitest 测试，以及 Windows 工作区和原生 MCP 工具发现冒烟测试全部通过。
+
+实验室从 `98441d5` 更新时，驱动源文件与该提交一致。未提交的 `docs/design-ideas/README.md` 和新增 YBCO、诊断、论文资料不在此次升级修改范围内，可保留在工作树；切换前备份修改文档。若 Git 提示未跟踪文件或本地修改将被覆盖，应停止检查，不强制切换。
 
 ## 本次变更
 
@@ -78,7 +82,7 @@ if ($LASTEXITCODE -ne 0) { throw 'MCP smoke failed' }
 
 `smoke:mac` 保留旧命令名但现在也支持 Windows，仅初始化临时工作区；Node 会提示类型转换为实验性功能。默认测试使用 fake runtime/daemon，名称中的 live 不表示会连接真实硬件。
 
-不要在现有工作区运行 `setup-workspace.ps1` 或 `sync-driver.ps1`：前者会重写配置，两者都会替换部署驱动。此次升级没有修改 Python 驱动源文件。
+不要在现有工作区运行 `setup-workspace.ps1` 或 `sync-driver.ps1`：前者会重写配置，两者都会替换部署驱动。相对于实验室的 `98441d5`，此次升级没有修改 Python 驱动源文件；部署副本是否已包含该提交的修复仍需另行核对。
 
 验证已有 `.pi/settings.json` 仍指向实验室本机的两个 extension，随后启动：
 
