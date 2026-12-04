@@ -9,7 +9,7 @@ import {
 	successActionResult,
 	type RamanLiveRuntime,
 } from "../runtime/raman/index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 type CapturedHandler = (...args: unknown[]) => unknown;
 
@@ -220,7 +220,7 @@ describe("experiment research operator tools", () => {
 		const cwd = createTempCwd();
 		const extension = loadExperimentExtension();
 		registerRamanLiveRuntime(cwd, createOperatorRuntime({ xUm: 100, yUm: 200, zUm: 300 }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const statusResult = await extension.tools
 			.get("raman_get_hardware_status")
@@ -255,7 +255,7 @@ describe("experiment research operator tools", () => {
 		const position = { xUm: 100, yUm: 200, zUm: 300 };
 		const stageMoveTargets: Array<{ xUm: number; yUm: number; zUm: number }> = [];
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position, { stageMoveTargets }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const proposalResult = await extension.tools
 			.get("raman_stage_move_absolute")
@@ -300,7 +300,7 @@ describe("experiment research operator tools", () => {
 		const position = { xUm: 100, yUm: 200, zUm: 300 };
 		const stageMoveTargets: Array<{ xUm: number; yUm: number; zUm: number }> = [];
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position, { moveUndershootXUm: 12, stageMoveTargets }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const moveResult = await extension.tools
 			.get("raman_stage_move_absolute")
@@ -327,7 +327,7 @@ describe("experiment research operator tools", () => {
 		const position = { xUm: 100, yUm: 200, zUm: 300 };
 		const stageMoveTargets: Array<{ xUm: number; yUm: number; zUm: number }> = [];
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position, { stageMoveTargets }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const zOnlyResult = await extension.tools
 			.get("raman_stage_move_absolute")
@@ -351,7 +351,7 @@ describe("experiment research operator tools", () => {
 		const extension = loadExperimentExtension();
 		const position = { xUm: 100, yUm: 200, zUm: 300 };
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const proposalResult = await extension.tools
 			.get("raman_stage_move_relative")
@@ -388,7 +388,7 @@ describe("experiment research operator tools", () => {
 		const cwd = createTempCwd();
 		const extension = loadExperimentExtension();
 		registerRamanLiveRuntime(cwd, createOperatorRuntime({ xUm: 100, yUm: 200, zUm: 300 }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const frameResult = await extension.tools
 			.get("raman_capture_frame")
@@ -419,7 +419,7 @@ describe("experiment research operator tools", () => {
 			{ xUm: 100, yUm: 200, zUm: 300 },
 			{ capturedLaserOffValues },
 		));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const frameResult = await extension.tools
 			.get("raman_capture_frame_no_laser")
@@ -440,7 +440,7 @@ describe("experiment research operator tools", () => {
 		const extension = loadExperimentExtension();
 		const position = { xUm: 100, yUm: 200, zUm: 300 };
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const proposalResult = await extension.tools
 			.get("raman_run_autofocus")
@@ -470,7 +470,7 @@ describe("experiment research operator tools", () => {
 		const unsafeCwd = createTempCwd();
 		const unsafePosition = { xUm: 100, yUm: 200, zUm: 300 };
 		registerRamanLiveRuntime(unsafeCwd, createOperatorRuntime(unsafePosition, { autofocusZBestUm: 100 }));
-		const unsafeContext = { cwd: unsafeCwd } as ExtensionContext;
+		const unsafeContext = { cwd: unsafeCwd } as ExtensionToolContext;
 		const unsafeResult = await extension.tools
 			.get("raman_run_autofocus")
 			?.execute("autofocus-unsafe", { zStartUm: 260, zEndUm: 340, confirmed: true }, undefined, undefined, unsafeContext);
@@ -484,7 +484,7 @@ describe("experiment research operator tools", () => {
 		const cwd = createTempCwd();
 		const extension = loadExperimentExtension();
 		registerRamanLiveRuntime(cwd, createOperatorRuntime({ xUm: 100, yUm: 200, zUm: 300 }));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const proposalResult = await extension.tools
 			.get("raman_acquire_smoke_spectrum")
@@ -529,7 +529,7 @@ describe("experiment research operator tools", () => {
 		const extension = loadExperimentExtension();
 		const position = { xUm: 1_990, yUm: 200, zUm: 300 };
 		registerRamanLiveRuntime(cwd, createOperatorRuntime(position));
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const moveResult = await extension.tools
 			.get("raman_stage_move_relative")

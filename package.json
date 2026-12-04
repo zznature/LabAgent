@@ -7,10 +7,11 @@
 	"scripts": {
 		"check": "tsc --noEmit",
 		"test": "vitest --run",
-		"smoke:mac": "node deploy/smoke-mac.mjs"
+		"smoke:mac": "node --experimental-transform-types deploy/smoke-mac.mjs",
+		"smoke:mcp": "node deploy/smoke-mcp.mjs"
 	},
 	"dependencies": {
-		"@earendil-works/pi-coding-agent": "0.80.3",
+		"@earendil-works/pi-coding-agent": "1.5.2",
 		"typebox": "1.1.38"
 	},
 	"devDependencies": {

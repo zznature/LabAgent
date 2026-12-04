@@ -55,6 +55,22 @@ function event(toolName: string, input: Record<string, unknown>): ToolCallEvent 
 }
 
 describe("LabAgents guardrail policy", () => {
+	it("requires an exact MCP allowlist even for nested calls", () => {
+		const { workspace, policy } = createFixture();
+		const call = { ...event("mcp__mock__status", {}), parentToolCallId: "codemode-1" };
+		expect(decideToolCall(policy, workspace, call).block).toBe(true);
+		policy.mcpAllowedTools = ["mcp__mock__status"];
+		expect(decideToolCall(policy, workspace, call).block).toBe(false);
+		expect(decideToolCall(policy, workspace, event("mcp__mock__move", {})).block).toBe(true);
+		expect(decideToolCall(policy, workspace, event("read_mcp_resource", {})).block).toBe(true);
+	});
+
+	it("applies shell path checks to the new PowerShell tool", () => {
+		const { workspace, labagents, policy } = createFixture();
+		expect(decideToolCall(policy, workspace, event("powershell", { command: `Get-Content ${labagents}/README.md` })).block).toBe(true);
+		expect(decideToolCall(policy, workspace, event("powershell", { command: "Get-Location", cwd: workspace })).block).toBe(false);
+	});
+
 	it("allows read and write operations inside the lab workspace", () => {
 		const { workspace, policy } = createFixture();
 

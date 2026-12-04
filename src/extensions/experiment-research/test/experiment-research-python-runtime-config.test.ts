@@ -14,7 +14,7 @@ import {
 	registerRamanLiveRuntime,
 	successActionResult,
 } from "../runtime/raman/index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 type CapturedHandler = (...args: unknown[]) => unknown;
 
@@ -178,12 +178,12 @@ describe("experiment research Python Raman runtime config", () => {
 		const extension = loadExperimentExtension();
 		const [sessionStart] = extension.handlers.get("session_start") ?? [];
 
-		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionContext);
+		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionToolContext);
 
 		expect(getRamanLiveRuntime(cwd)).toBeDefined();
 		const labState = await extension.tools
 			.get("get_lab_state")
-			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionContext);
+			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionToolContext);
 		const details = labState?.details as Record<string, unknown>;
 		const stateAfter = details.stateAfter as Record<string, unknown>;
 		expect(stateAfter.runtimeConfig).toEqual(
@@ -211,7 +211,7 @@ describe("experiment research Python Raman runtime config", () => {
 		const extension = loadExperimentExtension();
 		const [sessionStart] = extension.handlers.get("session_start") ?? [];
 
-		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionContext);
+		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionToolContext);
 
 		const runtime = getRamanLiveRuntime(cwd);
 		expect(runtime?.stage.resource.config.port).toBe("COM17");
@@ -226,7 +226,7 @@ describe("experiment research Python Raman runtime config", () => {
 		);
 		const labState = await extension.tools
 			.get("get_lab_state")
-			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionContext);
+			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionToolContext);
 		const details = labState?.details as Record<string, unknown>;
 		const stateAfter = details.stateAfter as Record<string, unknown>;
 		expect(stateAfter.runtimeConfig).toEqual(
@@ -245,12 +245,12 @@ describe("experiment research Python Raman runtime config", () => {
 		const extension = loadExperimentExtension();
 		const [sessionStart] = extension.handlers.get("session_start") ?? [];
 
-		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionContext);
+		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd } as ExtensionToolContext);
 
 		expect(getRamanLiveRuntime(cwd)).toBeUndefined();
 		const labState = await extension.tools
 			.get("get_lab_state")
-			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionContext);
+			?.execute("lab-state", {}, undefined, undefined, { cwd } as ExtensionToolContext);
 		const details = labState?.details as Record<string, unknown>;
 		const stateAfter = details.stateAfter as Record<string, unknown>;
 		expect(stateAfter.canExecuteLiveSinglePointRuns).toBe(false);

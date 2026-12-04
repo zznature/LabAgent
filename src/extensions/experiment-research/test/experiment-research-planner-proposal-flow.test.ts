@@ -10,7 +10,7 @@ import {
 	ProcedureSpecValidator,
 } from "../schemas/index.ts";
 import { readExperimentIntent } from "../store/index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 type CapturedHandler = (...args: unknown[]) => unknown;
 
@@ -212,7 +212,7 @@ describe("experiment research planner proposal flow", () => {
 
 	it("registers validation and preflight planner tools that summarize bounded proposal state", async () => {
 		const extension = loadExperimentExtension();
-		const context = {} as ExtensionContext;
+		const context = {} as ExtensionToolContext;
 		const proposal = buildProcedureProposal({
 			...commonBuilderInput(),
 			autofocus: {
@@ -277,7 +277,7 @@ describe("experiment research planner proposal flow", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const intent = {
 			intentId: "intent-template-001",
 			experimentId: "exp-template-001",
@@ -326,7 +326,7 @@ describe("experiment research planner proposal flow", () => {
 
 	it("allows a full 16x16 bounded grid mapping through planner preflight when hard limits are satisfied", async () => {
 		const extension = loadExperimentExtension();
-		const context = {} as ExtensionContext;
+		const context = {} as ExtensionToolContext;
 		const proposal = buildProcedureProposal({
 			...commonBuilderInput(),
 			procedureId: "raman_grid_mapping",
@@ -411,7 +411,7 @@ describe("experiment research planner proposal flow", () => {
 			},
 		});
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const templateResult = await extension.tools
 			.get("find_experiment_procedure_template")
@@ -471,7 +471,7 @@ describe("experiment research planner proposal flow", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const result = await extension.tools
 			.get("find_experiment_procedure_template")
@@ -491,7 +491,7 @@ describe("experiment research planner proposal flow", () => {
 
 	it("surfaces forbidden preflight risks when the proposed laser power exceeds limits", async () => {
 		const extension = loadExperimentExtension();
-		const context = {} as ExtensionContext;
+		const context = {} as ExtensionToolContext;
 		const proposal = buildProcedureProposal({
 			...commonBuilderInput(),
 			procedureId: "raman_single_point_probe",

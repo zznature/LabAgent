@@ -9,7 +9,7 @@ import { buildProcedureSpec } from "../planner/procedure-spec-builder.ts";
 import type { ProcedureSpec, RunState } from "../schemas/index.ts";
 import { readArtifactRecords, readRunEvents, writeRunStateSnapshot } from "../store/index.ts";
 import { registerRamanLiveRuntime, successActionResult, type RamanLiveRuntime } from "../runtime/raman/index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 type CapturedHandler = (...args: unknown[]) => unknown;
 
@@ -181,7 +181,7 @@ function createParameterSearchSpec(maxAttempts = 3): ProcedureSpec {
 async function proposeAndStart(
 	extension: CapturedExtension,
 	spec: ProcedureSpec,
-	context: ExtensionContext,
+	context: ExtensionToolContext,
 	simulation?: Record<string, unknown>,
 ): Promise<string> {
 	const proposed = await extension.tools
@@ -200,7 +200,7 @@ async function proposeAndStart(
 async function pollUntilTerminal(
 	extension: CapturedExtension,
 	runId: string,
-	context: ExtensionContext,
+	context: ExtensionToolContext,
 	expectedStatuses: string[],
 	timeoutMs = 3_000,
 ): Promise<Record<string, unknown>> {
@@ -265,7 +265,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const proposed = await extension.tools
 			.get("propose_run")
@@ -282,7 +282,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const baseRunState: RunState = {
 			runId: "run-diagnostics-001",
 			experimentId: "exp-diagnostics-001",
@@ -352,7 +352,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const runId = await proposeAndStart(extension, createProcedureSpec(2), context, { perUnitDelayMs: 5 });
 
@@ -387,7 +387,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		let position = { xUm: 100, yUm: 200, zUm: 1_666.336 };
 		const runtime = {
 			preflight: () => ({ preflightReady: true, controlAvailable: true }),
@@ -519,7 +519,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = buildProcedureSpec({
 			procedureId: "raman_focus_plane_calibration",
 			intent: {
@@ -567,7 +567,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createProcedureSpec(2);
 		if (spec.plan.kind !== "point_list") {
 			throw new Error("test spec must use point_list");
@@ -587,7 +587,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const pausedRunId = await proposeAndStart(extension, createProcedureSpec(4), context, { perUnitDelayMs: 30 });
 		await extension.tools.get("pause_run")?.execute("pause", { runId: pausedRunId }, undefined, undefined, context);
@@ -604,7 +604,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const autofocusRunId = await proposeAndStart(extension, createProcedureSpec(2), context, {
 			autofocusLowConfidenceFailuresBeforeSuccessByUnit: { "0": 1 },
@@ -649,7 +649,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createParameterSearchSpec(3);
 
 		const runId = await proposeAndStart(extension, spec, context, {
@@ -682,7 +682,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createParameterSearchSpec(4);
 
 		const runId = await proposeAndStart(extension, spec, context, {
@@ -707,7 +707,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const resilientSpec = {
 			...createProcedureSpec(4),
@@ -789,7 +789,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createProcedureSpec(2);
 
 		const directRun = await extension.tools
@@ -821,7 +821,7 @@ describe("experiment research simulation runtime", () => {
 		const extension = loadExperimentExtension();
 		const [sessionStart] = extension.handlers.get("session_start") ?? [];
 		await sessionStart?.({ type: "session_start", sessionId: "resume-session" }, { cwd });
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const runId = await proposeAndStart(extension, createProcedureSpec(4), context, {
 			operatorPauseAtUnit: 2,
@@ -863,7 +863,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 
 		const missing = await extension.tools
 			.get("resume_run")
@@ -884,7 +884,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createProcedureSpec(2);
 
 		const proposed = await extension.tools
@@ -943,7 +943,7 @@ describe("experiment research simulation runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createProcedureSpec(1);
 		const lineSpec: ProcedureSpec = {
 			...spec,

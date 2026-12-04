@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ProcedureSpec } from "../schemas/index.ts";
 import { findProcedureProposal, hashProcedureSpec } from "../store/proposal-store.ts";
@@ -19,7 +19,7 @@ afterEach(() => {
 function setup() {
 	const cwd = mkdtempSync(join(tmpdir(), "raman-roi-proposal-"));
 	roots.push(cwd);
-	const context = { cwd } as ExtensionContext;
+	const context = { cwd } as ExtensionToolContext;
 	const spec: ProcedureSpec = {
 		procedureSpecId: "roi-grid", experimentId: "roi-test", intentId: "roi-intent", procedureVersion: "1", procedureId: "raman_grid_mapping",
 		resources: [{ resourceId: "stage", role: "stage" }, { resourceId: "camera", role: "frame_provider" }, { resourceId: "spectrometer", role: "spectrometer" }],

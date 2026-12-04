@@ -8,6 +8,8 @@ export interface GuardrailBashPolicy {
 }
 
 export interface GuardrailPolicy {
+	/** Exact MCP tool names reviewed for this workspace; absent means none. */
+	mcpAllowedTools?: string[];
 	workspaceRoot: string;
 	protectedRoots: string[];
 	allowReadWithinWorkspace: boolean;
@@ -67,10 +69,12 @@ function readPolicyFile(cwd: string): GuardrailPolicy {
 		throw new Error("LabAgents guardrail policy is missing bash settings.");
 	}
 	const protectedRoots = readStringArray(raw.protectedRoots);
+	const mcpAllowedTools = raw.mcpAllowedTools === undefined ? [] : readStringArray(raw.mcpAllowedTools);
 	const blockedPathSubstrings = readStringArray(bash.blockedPathSubstrings);
 	if (
 		typeof raw.workspaceRoot !== "string" ||
 		!protectedRoots ||
+		!mcpAllowedTools ||
 		typeof raw.allowReadWithinWorkspace !== "boolean" ||
 		typeof raw.allowWriteWithinWorkspace !== "boolean" ||
 		typeof raw.allowSearchWithinWorkspace !== "boolean" ||
@@ -81,6 +85,7 @@ function readPolicyFile(cwd: string): GuardrailPolicy {
 		throw new Error("LabAgents guardrail policy has an invalid shape.");
 	}
 	return {
+		mcpAllowedTools,
 		workspaceRoot: normalizeExistingPath(raw.workspaceRoot),
 		protectedRoots: protectedRoots.map((root) => normalizePathForPolicy(root)),
 		allowReadWithinWorkspace: raw.allowReadWithinWorkspace,
@@ -203,6 +208,11 @@ function checkBash(policy: GuardrailPolicy, cwd: string, event: ToolCallEvent): 
 }
 
 export function decideToolCall(policy: GuardrailPolicy, cwd: string, event: ToolCallEvent): GuardrailDecision {
+	if (event.toolName.startsWith("mcp__") || ["list_mcp_resources", "list_mcp_resource_templates", "read_mcp_resource"].includes(event.toolName)) {
+		return policy.mcpAllowedTools?.includes(event.toolName)
+			? { block: false }
+			: { block: true, reason: `LabAgents guardrail requires explicit mcpAllowedTools approval for ${event.toolName}.` };
+	}
 	const normalizedPolicy: GuardrailPolicy = {
 		...policy,
 		workspaceRoot: normalizePathForPolicy(policy.workspaceRoot),
@@ -220,6 +230,7 @@ export function decideToolCall(policy: GuardrailPolicy, cwd: string, event: Tool
 		case "ls":
 			return checkPathInput(normalizedPolicy, cwd, event, "list", ["path", "directory"]);
 		case "bash":
+		case "powershell":
 			return checkBash(normalizedPolicy, cwd, event);
 		default:
 			return { block: false };

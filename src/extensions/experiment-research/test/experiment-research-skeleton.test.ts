@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import experimentResearchExtension from "../index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
 
@@ -66,7 +66,7 @@ describe("experiment research rebuild skeleton", () => {
 		expect(extension.handlers.get("session_start")).toHaveLength(1);
 		expect(extension.handlers.get("before_agent_start")).toHaveLength(1);
 
-		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd: REPO_ROOT } as ExtensionContext);
+		await sessionStart?.({ type: "session_start", reason: "startup" }, { cwd: REPO_ROOT } as ExtensionToolContext);
 		expect(extension.getActiveTools()).toEqual(
 			expect.arrayContaining([
 				"read",
@@ -95,7 +95,7 @@ describe("experiment research rebuild skeleton", () => {
 				prompt: "plan an experiment",
 				systemPrompt: "base prompt",
 				systemPromptOptions: {},
-			}, { cwd: REPO_ROOT } as ExtensionContext),
+			}, { cwd: REPO_ROOT } as ExtensionToolContext),
 		);
 		expect(promptResult.systemPrompt).toContain("base prompt");
 		expect(promptResult.systemPrompt).toContain("Raman Extension Prompt");
@@ -112,7 +112,7 @@ describe("experiment research rebuild skeleton", () => {
 
 	it("returns scaffold details for the read-only tools", async () => {
 		const extension = loadExperimentExtension();
-		const context = { cwd: REPO_ROOT } as ExtensionContext;
+		const context = { cwd: REPO_ROOT } as ExtensionToolContext;
 
 		const capabilities = await extension.tools
 			.get("get_lab_capabilities")

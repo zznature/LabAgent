@@ -51,16 +51,20 @@ async function runToolCallHandlers(handlers, event) {
 }
 
 try {
-	execFileSync(join(repoRoot, "deploy/setup-workspace.sh"), [workspace], { stdio: "inherit" });
+	if (process.platform === "win32") {
+		execFileSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(repoRoot, "deploy/setup-workspace.ps1"), "-WorkspacePath", workspace], { stdio: "inherit" });
+	} else {
+		execFileSync(join(repoRoot, "deploy/setup-workspace.sh"), [workspace], { stdio: "inherit" });
+	}
 
 	const settings = JSON.parse(readFileSync(join(workspace, ".pi/settings.json"), "utf8"));
 	const policy = JSON.parse(readFileSync(join(workspace, ".pi/labagents-policy.json"), "utf8"));
 	const runtimeConfig = JSON.parse(readFileSync(join(workspace, "lab-config/raman-runtime.lab.json"), "utf8"));
 
-	if (!settings.extensions.every((entry) => entry.startsWith(join(repoRoot, "src/extensions")))) {
+	if (!settings.extensions.every((entry) => resolve(entry).startsWith(join(repoRoot, "src/extensions")))) {
 		fail("settings.json does not use absolute labagents extension paths under src/extensions.");
 	}
-	if (policy.workspaceRoot !== workspace) {
+	if (resolve(policy.workspaceRoot) !== workspace) {
 		fail("policy workspaceRoot does not match the generated workspace.");
 	}
 	if (runtimeConfig.pythonRoot !== "lab-config/drivers/raman-python") {
@@ -139,7 +143,7 @@ try {
 		fail(`guardrail unexpectedly blocked workspace write: ${allowedWrite.reason}`);
 	}
 
-	console.log(`mac smoke passed: ${workspace}`);
+	console.log(`workspace smoke passed (${process.platform}): ${workspace}`);
 } finally {
 	rmSync(workspace, { recursive: true, force: true });
 }

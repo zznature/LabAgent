@@ -12,7 +12,7 @@ import {
 import { readArtifactRecords, readRunEvents } from "../store/index.ts";
 import { hashProcedureSpec } from "../store/proposal-store.ts";
 import type { ProcedureSpec } from "../schemas/index.ts";
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 type CapturedHandler = (...args: unknown[]) => unknown;
 type CapturedAutofocusAction = Parameters<RamanLiveRuntime["autofocus"]["runSingle"]>[0];
@@ -328,7 +328,7 @@ function createLiveRuntime(
 async function proposeRun(
 	extension: CapturedExtension,
 	spec: ReturnType<typeof createSinglePointSpec>,
-	context: ExtensionContext,
+	context: ExtensionToolContext,
 ): Promise<string> {
 	const proposed = await extension.tools
 		.get("propose_run")
@@ -349,7 +349,7 @@ function operatorApproval(proposalId: string, spec: ReturnType<typeof createSing
 async function pollUntilTerminal(
 	extension: CapturedExtension,
 	runId: string,
-	context: ExtensionContext,
+	context: ExtensionToolContext,
 	expectedStatuses: string[],
 	timeoutMs = 3_000,
 ): Promise<Record<string, unknown>> {
@@ -372,7 +372,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		const cwd = createTempCwd();
 		tempRoots.push(cwd);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -401,7 +401,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		tempRoots.push(cwd);
 		registerRamanLiveRuntime(cwd, createLiveRuntime(true, true));
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 
 		const result = await extension.tools
@@ -434,7 +434,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			},
 		});
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 
 		const result = await extension.tools
@@ -454,7 +454,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		tempRoots.push(cwd);
 		registerRamanLiveRuntime(cwd, createLiveRuntime(true, true));
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -482,7 +482,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		tempRoots.push(cwd);
 		registerRamanLiveRuntime(cwd, createLiveRuntime(true, true));
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -526,7 +526,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		const metrics = { stageMoveCalls: 0 };
 		registerRamanLiveRuntime(cwd, createLiveRuntime(true, true, undefined, metrics));
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ currentPosition: true });
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -563,7 +563,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, capturedFrameLaserOff, capturedFrameTimeouts),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_grid_mapping" });
 		spec.plan.perPoint = [
 			{ kind: "move_to_point" },
@@ -607,7 +607,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, undefined, undefined, capturedAutofocusActions),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_grid_mapping" });
 		const raman = (spec.domain as Record<string, unknown>).raman as Record<string, unknown>;
 		const autofocus = raman.autofocus as Record<string, unknown>;
@@ -663,7 +663,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ vacuumState: "not_vacuum" });
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -721,7 +721,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec();
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -769,7 +769,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, undefined, undefined, capturedAutofocusActions),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({
 			vacuumState: "not_vacuum",
 			metricName: "labspec_center_spot_focus_old",
@@ -814,7 +814,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, undefined, undefined, capturedAutofocusActions),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_grid_mapping" });
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -853,7 +853,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, undefined, undefined, capturedAutofocusActions),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_grid_mapping" });
 		const raman = (spec.domain as Record<string, unknown>).raman as Record<string, unknown>;
 		const autofocus = raman.autofocus as Record<string, unknown>;
@@ -898,7 +898,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			createLiveRuntime(true, true, undefined, undefined, undefined, undefined, capturedAutofocusActions),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_grid_mapping" });
 		const raman = (spec.domain as Record<string, unknown>).raman as Record<string, unknown>;
 		const autofocus = raman.autofocus as Record<string, unknown>;
@@ -967,7 +967,7 @@ describe("experiment research real supervised single-point runtime", () => {
 			]),
 		);
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const spec = createSinglePointSpec({ procedureId: "raman_parameter_search", maxAttempts: 3 });
 		const proposalId = await proposeRun(extension, spec, context);
 
@@ -1010,7 +1010,7 @@ describe("experiment research real supervised single-point runtime", () => {
 		tempRoots.push(cwd);
 		registerRamanLiveRuntime(cwd, createLiveRuntime(true, false));
 		const extension = loadExperimentExtension();
-		const context = { cwd } as ExtensionContext;
+		const context = { cwd } as ExtensionToolContext;
 		const safeSpec = createSinglePointSpec();
 		const safeProposalId = await proposeRun(extension, safeSpec, context);
 
