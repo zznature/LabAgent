@@ -1,11 +1,14 @@
 # LabAgents
 
-**LabAgents** is an in-lab research agent that turns natural-language
+![status](https://img.shields.io/badge/status-active%20development-orange)
+
+**LabAgents** is an agent framework for the lab: it turns natural-language
 research goals into reviewable, bounded, and recoverable physical experiments.
 
 Instead of asking scientists to write brittle automation scripts—or letting an
-LLM talk directly to laboratory hardware, LabAgents bridges **scientific
-reasoning** and **autonomous execution**, and evolves from a supervised operator into a growing research assistant.
+LLM talk directly to laboratory hardware—LabAgents bridges **scientific
+reasoning** and **autonomous execution**, so that lab agents can grow from
+supervised operators into research assistants.
 
 ---
 
@@ -170,3 +173,14 @@ deploy/run-labagents.sh /path/to/RamanLabWorkspace
 # Windows (PowerShell)
 .\deploy\run-labagents.ps1 C:\RamanLab\RamanLabWorkspace
 ```
+
+---
+
+## Acknowledgements
+
+LabAgents is built on pi and inspired by Hermes Agent:
+
+- **[pi](https://github.com/earendil-works/pi)** — LabAgents runs as pi
+  extensions; pi provides the agent loop, sessions, and terminal UI.
+- **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** — Our
+  workspace design is inspired by Hermes Agent.
